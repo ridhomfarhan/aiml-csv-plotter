@@ -12,10 +12,10 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--panel:#1b1f27;--text:#e8ebf1;--muted:#9aa3b2;--line:#2c3340;--accent:#6ea0ff;--grid:rgba(255,255,255,.09)}}
 :root[data-theme="dark"]{--bg:#12151b;--panel:#1b1f27;--text:#e8ebf1;--muted:#9aa3b2;--line:#2c3340;--accent:#6ea0ff;--grid:rgba(255,255,255,.09)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{padding:14px 18px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;overflow:hidden}
+header{padding:8px 18px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
 h1{font-size:17px;margin:0}header span{color:var(--muted);font-size:12.5px}
-main{display:flex;flex-direction:column;gap:12px;padding:12px 14px;max-width:1600px;margin:0 auto;min-height:calc(100vh - 76px)}
+main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:10px;padding:10px 14px;max-width:1600px;margin:0 auto}
 main>section{flex:1;display:flex;flex-direction:column;min-height:0}
 aside{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
 aside>.card{margin:0}
@@ -51,12 +51,12 @@ button.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}bu
 .row{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
 .row label{min-width:52px;color:var(--muted);font-size:12.5px}
 .row input[type=text]{flex:1;min-width:0;width:90px}
-#series{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px}
+#series{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;max-height:84px;overflow:auto}
 #series .s{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid var(--line);border-radius:8px}
 #series .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #series input[type=color]{width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}
 #series select{padding:2px 4px;font-size:12px}
-#chartwrap{flex:1 1 auto;min-height:360px;overflow:hidden;position:relative}
+#chartwrap{flex:1 1 auto;min-height:140px;overflow:hidden;position:relative}
 #empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center}
 .hint{color:var(--muted);font-size:12px;margin-top:6px}
 #toolbar{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:8px 12px;margin:0}
@@ -78,6 +78,25 @@ button.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}bu
 #dlg h3 svg{color:#f59e0b;width:20px;height:20px}
 #dlg p{margin:0 0 16px;color:var(--muted)}
 #dlg .btns{display:flex;gap:8px;justify-content:flex-end}
+#rep{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:16px;background:rgba(0,0,0,.45)}
+#rep.show{display:grid}
+#rep .box{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:16px 18px;max-width:760px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#rep .rh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+#rep h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:6px;margin:0 0 8px}
+#rep h4{margin:12px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#rep .it .ch{color:var(--text);margin:3px 0 0 16px}
+#rep .sum{margin:4px 0 6px}
+#rep .it{padding:9px 0;border-bottom:1px solid var(--line)}
+#rep .it div{color:var(--muted);margin-top:3px}
+#rep .sev{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;margin-right:8px;vertical-align:1px}
+.s2{background:#dc2626;color:#fff}.s1{background:#f59e0b;color:#1a1200}.s0{background:var(--line);color:var(--text)}
+#rep table{border-collapse:collapse;width:100%;margin:12px 0 6px;font-size:13px}
+#rep th,#rep td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}
+#rep th:first-child,#rep td:first-child{text-align:left}
+#series+.hint{display:none}
+header,#toolbar{flex:none}
+@media(max-height:520px){body{height:auto;overflow:auto}#chartwrap{min-height:300px}}
 </style>
 </head>
 <body>
@@ -93,6 +112,7 @@ button.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}bu
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
 <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="14" r="1.6"/><circle cx="12" cy="8" r="1.6"/><circle cx="18" cy="13" r="1.6"/></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
 <symbol id="i-minmax" viewBox="0 0 24 24"><path d="M7 20V4m0 0L4 7m3-3l3 3"/><path d="M17 4v16m0 0l-3-3m3 3l3-3"/></symbol>
 </defs></svg>
 <header><h1><svg class="ic" style="width:20px;height:20px;color:var(--accent)"><use href="#i-chart"/></svg> AIML CSV Plotter</h1><span>Import a CSV, toggle trends, and set the X (time) and Y scales.</span>
@@ -116,14 +136,15 @@ button.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}bu
 </aside>
 <section class="card" style="margin:0">
   <div id="chartwrap"><canvas id="cv"></canvas><div id="empty">Load a .txt or .csv file to see your trends.<br>First column is used as time by default.</div></div>
-  <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
-    <div class="row"><h2 style="margin:0 8px 0 0"><svg class="ic"><use href="#i-chart"/></svg> Trends</h2><button id="all"><svg class="ic"><use href="#i-check"/></svg>All</button><button id="none"><svg class="ic"><use href="#i-x"/></svg>None</button><button id="mm" disabled style="margin-left:10px" title="Select a single trend to enable"><svg class="ic"><use href="#i-minmax"/></svg>Min / Max</button><button id="png" class="primary" style="margin-left:10px" title="Save graph and legend as PNG"><svg class="ic"><use href="#i-download"/></svg>Export PNG</button>
+  <div style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px;flex:none">
+    <div class="row"><h2 style="margin:0 8px 0 0"><svg class="ic"><use href="#i-chart"/></svg> Trends</h2><button id="all"><svg class="ic"><use href="#i-check"/></svg>All</button><button id="none"><svg class="ic"><use href="#i-x"/></svg>None</button><button id="ana" style="margin-left:10px" title="Analyze U, f, P and Q using generator principles"><svg class="ic"><use href="#i-activity"/></svg>Analyze generator</button><button id="mm" disabled style="margin-left:10px" title="Select a single trend to enable"><svg class="ic"><use href="#i-minmax"/></svg>Min / Max</button><button id="png" class="primary" style="margin-left:10px" title="Save graph and legend as PNG"><svg class="ic"><use href="#i-download"/></svg>Export PNG</button>
       <label style="min-width:0;margin-left:auto"><input type="checkbox" id="pts"> <svg class="ic"><use href="#i-dots"/></svg> points</label></div>
     <div id="series"></div>
     <div class="hint">Y1 = left axis, Y2 = right axis. Put trends with different units on separate axes.</div>
   </div>
 </section>
 </main>
+<div id="rep"><div class="box" role="dialog" aria-modal="true" aria-labelledby="rt"><div class="rh"><h3 id="rt"><svg class="ic"><use href="#i-activity"/></svg>Generator trend analysis</h3><button id="rclose"><svg class="ic"><use href="#i-x"/></svg>Close</button></div><div class="tabs"><button id="tsum" class="on">Summary</button><button id="tdet">Detailed</button></div><div id="rbody"></div></div></div>
 <div id="dlg"><div class="box" role="alertdialog" aria-modal="true" aria-labelledby="dt">
   <h3 id="dt"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3L2 21h20z"/><path d="M12 10v5M12 18h.01"/></svg>Replace current data?</h3>
   <p id="dmsg"></p>
@@ -181,7 +202,7 @@ function build(){
 function renderList(){
   $("series").innerHTML="";
   series.forEach((s,i)=>{const d=document.createElement("div");d.className="s";
-    d.innerHTML=`<input type="checkbox" ${s.on?"checked":""}><input type="color" value="${s.color}"><span class="n" title="${s.name}">${s.name}</span><select><option value="y">Y1</option><option value="y2">Y2</option></select>`;
+    d.innerHTML=`<input type="checkbox" ${s.on?"checked":""}><input type="color" value="${s.color}"><span class="n" title="${s.name}">${s.name}</span><select title="Y1 = left axis, Y2 = right axis"><option value="y">Y1</option><option value="y2">Y2</option></select>`;
     const [cb,col,,sel]=d.children;sel.value=s.axis;
     cb.onchange=()=>{s.on=cb.checked;draw()};col.oninput=()=>{s.color=col.value;draw()};sel.onchange=()=>{s.axis=sel.value;draw()};
     $("series").appendChild(d)});
@@ -228,14 +249,159 @@ function draw(){
         y2:{...ax("right","y2min","y2max",t2.length>40?"Y2":t2,false),display:use2}}}});
 }
 function sample(){
-  let t=new Date();t.setHours(0,0,0,0);let out="Timestamp,Supply Temp (C),Return Temp (C),IT Load (kW),Humidity (%)\n";
-  for(let i=0;i<288;i++){const d=new Date(t.getTime()+i*300000),h=i/12;
-    const load=420+60*Math.sin((h-6)/24*2*Math.PI)+(i>140&&i<160?120:0)+Math.random()*8;
-    const sup=18+Math.random()*.4+(i>140&&i<160?1.5:0),ret=sup+7+load/200+Math.random()*.4;
-    const p=n=>String(n).padStart(2,"0");
-    out+=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())},${sup.toFixed(2)},${ret.toFixed(2)},${load.toFixed(1)},${(45+4*Math.sin(h/4)+Math.random()).toFixed(1)}\n`}
-  load(out);series.forEach(s=>{if(/kW/.test(s.name))s.axis="y2"});renderList();draw();
+  const p=n=>String(n).padStart(2,"0"),t0=new Date();t0.setHours(9,0,0,0);
+  const stp={40:[300,180],200:[650,400],360:[200,60],450:[200,-90],520:[200,60]};
+  let P=0,Q=0,last=-999,dP=0,out="Time,U (V),f (Hz),P (kW),Q (kvar)\n";
+  for(let i=0;i<600;i++){const d=new Date(t0.getTime()+i*2000),st=stp[i];
+    if(st){dP=st[0]-P;P=st[0];Q=st[1];last=i}
+    const tr=last>=0?Math.exp(-(i-last)/6):0,hu=i>=545&&i<585,n=()=>Math.random()-.5;
+    let f,U,pp,qq;
+    if(i<5){f=0;U=0;pp=0;qq=0}
+    else if(i<11){f=Math.min(50,(i-4)*9);U=Math.min(400,(i-4)*75);pp=0;qq=0}
+    else{f=50.1-P/800-0.8*dP/400*tr+n()*.04+(hu?.45*Math.sin(i*.8):0);U=402-Q/400*6-2.5*dP/400*tr+n()*.8;pp=P+n()*4+(hu?30*Math.sin(i*.8+1):0);qq=Q+n()*3}
+    out+=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())},${U.toFixed(1)},${f.toFixed(2)},${pp.toFixed(1)},${qq.toFixed(1)}\n`}
+  load(out);series.forEach(x=>{if(/^f/i.test(x.name))x.axis="y2"});renderList();draw();
 }
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const fx=(v,d=2)=>{const t=(+v).toFixed(d);return t.includes(".")?t.replace(/\.?0+$/,""):t};
+const sg=v=>(v>0?"+":"")+fx(v,2);
+const mn_=a=>a.reduce((x,y)=>y<x?y:x,Infinity),mx_=a=>a.reduce((x,y)=>y>x?y:x,-Infinity);
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
+const reg=(xs,ys)=>{const n=xs.length,mx=avg(xs),my=avg(ys);let sxy=0,sxx=0,syy=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2;syy+=(ys[i]-my)**2}return{slope:sxx?sxy/sxx:0,r:sxx&&syy?sxy/Math.sqrt(sxx*syy):0}};
+const NOM=[110,120,208,220,230,240,380,400,415,440,460,480,600,690,3300,6600,10500,11000,13800,33000];
+const nomU=v=>{const k=v<50?1000:1,w=v*k;return NOM.reduce((a,b)=>Math.abs(b-w)<Math.abs(a-w)?b:a)/k};
+function hunt(a,thr){if(a.length<24)return 0;let z=0,l=0;a.forEach((v,i)=>{let s=0,c=0;for(let j=Math.max(0,i-3);j<=Math.min(a.length-1,i+3);j++){s+=a[j];c++}const r=v-s/c;if(Math.abs(r)<thr)return;const g=r>0?1:-1;if(l&&g!==l)z++;l=g});return z}
+function gmap(){const m={};series.forEach(s=>{const n=s.name.trim();let k=null;
+  if(/^q(?![a-z0-9])|kvar|react/i.test(n))k="Q";
+  else if(/^p(?![a-z0-9])|kw\b|active|power/i.test(n))k="P";
+  else if(/^f(?![a-z0-9])|freq|hz\b/i.test(n))k="f";
+  else if(/^[uv]\d*(?![a-z])|volt|\bkv\b/i.test(n))k="U";
+  if(k&&!m[k])m[k]=s});return m}
+let repMode="sum",lastRep=null;
+function renderRep(){$("tsum").classList.toggle("on",repMode==="sum");$("tdet").classList.toggle("on",repMode==="det");if(!lastRep)return;if(repMode==="sum")drawSummary(lastRep);else drawDetail(lastRep.F,lastRep.tbl,lastRep.map);$("rep").classList.add("show")}
+function showRep(F,tbl,map,key,rel,steps,tl){lastRep={F,tbl,map,key,rel,steps,tl};renderRep()}
+function drawSummary(R){const F=R.F,rel=R.rel||{},TL=R.tl||[],c=[0,0,0];F.forEach(f=>c[f.sev]++);
+  const tm=x=>xIsTime?hms(x):"x="+x,bd=v=>"<span class='sev s"+v+"'>"+["INFO","WARN","ALARM"][v]+"</span>";
+  const vd=c[2]?"Attention needed: "+c[2]+" alarm"+(c[2]>1?"s":"")+" and "+c[1]+" warning"+(c[1]===1?"":"s")+" found.":c[1]?"Operation looks acceptable, with "+c[1]+" warning"+(c[1]>1?"s":"")+" to review.":"Operation looks normal. No alarms or warnings.";
+  const ov=[];if(rel.pf)ov.push("f follows P through the governor ("+sg(rel.pf.pct)+" % over "+fx(rel.pf.Pn,0)+" to "+fx(rel.pf.Pm,0)+" kW)");if(rel.qu)ov.push("U follows Q through the AVR ("+sg(rel.qu.pct)+" % over "+fx(rel.qu.Qn,0)+" to "+fx(rel.qu.Qm,0)+" kvar)");
+  $("rbody").innerHTML="<div class='sum'><b>"+esc(vd)+"</b></div>"+(R.key?"<div class='hint'>Running samples: "+esc(R.key)+"</div>":"")
+   +"<h4>What happened, cause and effect</h4>"
+   +(TL.length?TL.map(e=>"<div class='it'>"+bd(e.sev)+"<b>"+tm(e.at)+"</b> "+esc(e.title)+e.ch.map(x=>"<div class='ch'>→ "+esc(x)+"</div>").join("")+"</div>").join(""):"<div class='it'>No distinct events (load steps, start or stop, reactive changes or oscillation) were found. Open the Detailed tab for the full checks.</div>")
+   +(ov.length?"<div class='hint' style='margin-top:10px'>Overall: "+esc(ov.join("; "))+".</div>":"")}
+function drawDetail(F,tbl,map){F.sort((a,b)=>b.sev-a.sev);const c=[0,0,0];F.forEach(f=>c[f.sev]++);
+  $("rbody").innerHTML="<div class='sum'><b>"+c[2]+"</b> alarm · <b>"+c[1]+"</b> warning · <b>"+c[0]+"</b> info</div>"+(map?"<div class='hint'>Signals recognised: "+map+"</div>":"")
+   +F.map(f=>"<div class='it'><span class='sev s"+f.sev+"'>"+["INFO","WARN","ALARM"][f.sev]+"</span><b>"+esc(f.t)+"</b><div>"+esc(f.x)+"</div></div>").join("")
+   +(tbl?"<table><tr><th>Signal (running samples)</th><th>Min</th><th>Avg</th><th>Max</th></tr>"+tbl+"</table>":"")
+   +"<div class='hint'>Rule-based screening of the plotted data. Thresholds are typical values (ISO 8528, IEC 60034, common protection settings: ±1 % frequency, ±5 % voltage, 0.8 pf, 1.05 V/Hz). Q above zero is assumed to mean the generator is supplying reactive power (lagging). Always verify against the nameplate and the project specification.</div>";
+  $("rep").classList.add("show")}
+function analyze(){
+  const F=[],add=(sev,t,x,s,at)=>F.push({sev,t,x,s,at});
+  if(!series.length)return showRep([{sev:1,t:"No data loaded",x:"Open a file or load the sample data first."}],"","");
+  const m=gmap();
+  if(!m.U&&!m.f&&!m.P&&!m.Q)return showRep([{sev:1,t:"No generator signals recognised",x:"Name the trend columns U (line voltage), f (frequency), P (active power) and Q (reactive power), then run the analysis again."}],"","");
+  const R=new Map();
+  for(const k of ["U","f","P","Q"])if(m[k])m[k].data.forEach(p=>{let r=R.get(p.x);if(!r)R.set(p.x,r={x:p.x});r[k]=p.y});
+  const rows=[...R.values()].sort((a,b)=>a.x-b.x);
+  const ds=rows.slice(1).map((r,i)=>r.x-rows[i].x).filter(d=>d>0).sort((a,b)=>a-b),dt=ds[ds.length>>1]||1;
+  const T=x=>xIsTime?hms(x):"x="+x,steps=[],rel={},evx=[];let stepEv=[],pr0=null;
+  const dur=d=>xIsTime?(d<60000?Math.round(d/1000)+" s":fx(d/60000,1)+" min"):fx(d);
+  let fn=null;
+  if(m.f){const fr=rows.filter(r=>r.f>30).map(r=>r.f);if(fr.length){const md=med(fr);fn=Math.abs(md-50)<Math.abs(md-60)?50:60}}
+  const run=r=>fn?r.f>0.9*fn:true,RR=rows.filter(run);
+  if(m.f&&!fn)add(2,"Generator not running","Frequency never exceeds 30 Hz in this file, so running-state checks are limited to the raw values.");
+  const uv=RR.filter(r=>r.U>0.05).map(r=>r.U),Un=uv.length?nomU(med(uv)):null;
+  if(fn)rows.forEach((r,i)=>{if(i<1)return;const q=rows[i-1];
+    if(q.f<=5&&r.f>5){const j=rows.findIndex((x,k)=>k>=i&&Math.abs(x.f-fn)<=0.02*fn);let t="Frequency started rising at "+T(r.x),sh="Engine start-up",vs=null;
+      if(j>=0){const d1=dur(rows[j].x-r.x);t+=" and reached nominal ±2 % after "+d1;sh+=": nominal frequency after "+d1;if(Un){const k=rows.findIndex((x,kk)=>kk>=i&&x.U>=0.95*Un);if(k>=0){const d2=dur(rows[k].x-r.x);t+="; voltage reached 95 % of "+fx(Un,0)+" V after "+d2;sh+=", voltage 95 % after "+d2;vs=d2}}}else{t+=" but never reached nominal";sh+=": nominal not reached"}
+      add(0,"Engine start / run-up",t+". Run-up time depends on the starter, governor ramp and AVR voltage build-up.",sh,r.x);evx.push({at:r.x,sev:0,title:"Engine start-up",ch:[j>=0?"Because the starter and the governor ramp the engine speed up, frequency reached nominal (±2 %) after "+dur(rows[j].x-r.x):"The engine did not reach nominal frequency",vs?"Because generator voltage follows speed (V/Hz), the AVR built the voltage up to 95 % of nominal after "+vs:"Voltage did not reach 95 % of nominal"]})}
+    if(run(q)&&!run(r)){add(1,"Generator stopped or dropped out","At "+T(r.x)+" frequency fell below 90 % of nominal. Confirm whether it was a normal stop or a trip (overspeed, underfrequency, overload, protection).","Generator dropped out (frequency below 90 % of nominal)",r.x);evx.push({at:r.x,sev:1,title:"Generator dropped out",ch:["Frequency fell below 90 % of nominal, so the engine stopped or tripped","With the engine down, voltage and power collapse. Confirm whether this was a normal stop or a protection trip (overspeed, underfrequency, overload)"]})}});
+  if(fn){const fv=RR.filter(r=>r.f!=null).map(r=>r.f),lo=(mn_(fv)-fn)/fn*100,hi=(mx_(fv)-fn)/fn*100,w=Math.max(Math.abs(lo),Math.abs(hi));
+    add(w>5?2:w>1?1:0,"Frequency "+(w>1?"outside":"within")+" the ±1 % band","While running, f ranged "+fx(mn_(fv))+" – "+fx(mx_(fv))+" Hz against a nominal "+fn+" Hz ("+sg(lo)+" % / "+sg(hi)+" %). Frequency follows engine speed, so excursions point to the governor, the fuel system or sudden load changes. A small, steady offset under load is normal droop-mode behaviour, but an isochronous set should return to nominal.")}
+  if(Un){const u=RR.filter(r=>r.U>0.05).map(r=>r.U),lo=(mn_(u)-Un)/Un*100,hi=(mx_(u)-Un)/Un*100,w=Math.max(Math.abs(lo),Math.abs(hi));
+    add(w>10?2:w>5?1:0,"Voltage "+(w>5?"outside":"within")+" the ±5 % band","Line voltage ranged "+fx(mn_(u),1)+" – "+fx(mx_(u),1)+" V against an estimated nominal "+fx(Un,0)+" V ("+sg(lo)+" % / "+sg(hi)+" %). Terminal voltage is held by the AVR through field excitation, so deviations reflect load or reactive-power changes, the AVR setpoint, droop/compensation settings or an excitation limiter.")}
+  if(Un&&fn){const V=RR.filter(r=>r.U>0.05&&r.f!=null).map(r=>(r.U/Un)/(r.f/fn));if(V.length){const vm=mx_(V);rel.vhz=vm;
+    add(vm>1.1?2:vm>1.05?1:0,"Volts per hertz (core flux)","Maximum V/Hz = "+fx(vm,3)+" pu. "+(vm>1.05?"Above 1.05 pu the generator and step-up transformer cores can saturate and overheat (V/Hz protection 24). Check the AVR underfrequency roll-off and excitation at low speed.":"This is within the 1.05 pu limit, so flux is acceptable."))}}
+  if(m.P){const pr=rows.filter(r=>r.P!=null),ps=pr.filter(run).map(r=>r.P);
+    if(ps.length){const mx=mx_(ps),span=mx-mn_(ps);
+      add(0,"Active power (P)","While running P ranged "+fx(mn_(ps),0)+" – "+fx(mx,0)+", average "+fx(avg(ps),0)+". P is produced by the engine through the governor and fuel system. Compare the peak with the nameplate kW rating (prime or standby) and with the project load profile.");
+      const neg=pr.filter(r=>run(r)&&r.P<-0.02*Math.max(mx,1));
+      if(neg.length)add(2,"Reverse power","P is negative in "+neg.length+" sample(s), first at "+T(neg[0].x)+" (minimum "+fx(mn_(neg.map(r=>r.P)),0)+"). The generator is motoring: its engine is being driven by the grid or another set (protection 32R). Check the governor and fuel, the breaker and synchronising sequence, and load sharing.","Reverse power: P negative in "+neg.length+" sample(s), minimum "+fx(mn_(neg.map(r=>r.P)),0),neg[0].x);
+      if(span>0){const ev=[];
+        for(let i=1;i<pr.length;i++){const d=pr[i].P-pr[i-1].P;if(Math.abs(d)>=0.15*span&&run(pr[i-1])&&run(pr[i])){const l=ev[ev.length-1];if(l&&i-l.e<=2){l.d+=d;l.e=i}else ev.push({i,e:i,d})}}
+        stepEv=ev.map(x=>({...x}));pr0=pr;ev.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+        ev.slice(0,4).sort((a,b)=>a.i-b.i).forEach(e=>{const a=pr[e.i-1],w=pr.slice(e.i,Math.min(pr.length,e.e+8)),up=e.d>0;let sev=0,txt="",sh="",fpc=null,upc=null;
+          if(fn&&a.f!=null){const fv=w.map(r=>r.f).filter(v=>v!=null);if(fv.length){const ex=up?mn_(fv):mx_(fv),pc=(ex-a.f)/fn*100,off=(fv[fv.length-1]-a.f)/fn*100;
+            if(Math.abs(pc)>5)sev=1;fpc=pc;sh+=": f "+(up?"dip":"rise")+" to "+fx(ex)+" Hz ("+sg(pc)+" %)";txt+=" Frequency "+(up?"dipped":"rose")+" to "+fx(ex)+" Hz ("+sg(pc)+" %) and "+(Math.abs(off)<0.5?"recovered to its pre-step value":"settled "+sg(off)+" % from its pre-step value (droop or slow governor recovery)")+"."}}
+          if(Un&&a.U!=null){const uu=w.map(r=>r.U).filter(v=>v!=null);if(uu.length){const ex=up?mn_(uu):mx_(uu),pc=(ex-a.U)/Un*100,off=(uu[uu.length-1]-a.U)/Un*100;
+            if(Math.abs(pc)>10)sev=1;upc=pc;sh+=(sh?", ":": ")+"U "+(up?"dip":"rise")+" to "+fx(ex,1)+" V ("+sg(pc)+" %)";txt+=" Voltage "+(up?"dipped":"rose")+" to "+fx(ex,1)+" V ("+sg(pc)+" %) and "+(Math.abs(off)<1?"recovered":"settled "+sg(off)+" % away")+" (AVR response)."}}
+          add(sev,(up?"Load step up +":"Load rejection −")+fx(Math.abs(e.d),0)+" at "+T(pr[e.i].x),"P went from "+fx(a.P,0)+" to "+fx(pr[Math.min(e.e,pr.length-1)].P,0)+"."+txt,(up?"Load step up +":"Load rejection −")+fx(Math.abs(e.d),0)+" ("+fx(a.P,0)+" → "+fx(pr[Math.min(e.e,pr.length-1)].P,0)+")"+sh,pr[e.i].x);steps.push({d:e.d,up,fpc,upc,x:pr[e.i].x})});
+        const z=hunt(ps,0.03*span);rel.hP=z;if(z>=10)add(1,"Power oscillation","P swings around its trend ("+z+" zero-crossings beyond ±3 % of its range). This suggests governor/actuator hunting or load-sharing interaction.")}}}
+  const PQ=RR.filter(r=>r.P!=null&&r.Q!=null);
+  if(PQ.length){const S=PQ.map(r=>Math.hypot(r.P,r.Q)),Sm=mx_(S),L=PQ.filter((r,i)=>S[i]>0.1*Sm);
+    if(L.length){const pf=L.map(r=>r.P/Math.hypot(r.P,r.Q)),lead=L.filter(r=>r.Q<-0.05*Sm),low=L.filter(r=>r.Q>0&&r.P/Math.hypot(r.P,r.Q)<0.8);
+      rel.s={Sm,min:mn_(pf),max:mx_(pf),lead:lead.length,low:low.length,Qmin:mn_(L.map(r=>r.Q))};add(0,"Apparent power and power factor","Peak apparent power S = "+fx(Sm,0)+" (kVA if P is in kW and Q in kvar); power factor while loaded ranged "+fx(mn_(pf))+" – "+fx(mx_(pf))+", average "+fx(avg(pf))+". S = √(P² + Q²) is what the stator windings must carry, so compare it with the kVA rating, not only the kW.");
+      if(low.length)add(1,"Low lagging power factor","PF fell below 0.8 lagging in "+low.length+" sample(s), first at "+T(low[0].x)+". Most gensets are rated at 0.8 pf. High lagging Q demands high field current, which heats the rotor and can trigger the over-excitation limiter and voltage sag.","PF below 0.8 lagging in "+low.length+" sample(s)",low[0].x);
+      if(lead.length)add(1,"Leading power factor (absorbing vars)","Q is negative, so the generator absorbs reactive power, in "+lead.length+" sample(s), first at "+T(lead[0].x)+" (minimum "+fx(mn_(lead.map(r=>r.Q)),0)+"). Under-excited operation reduces stability margin, heats the stator end region and can trip loss-of-excitation protection (40). It is typical of capacitive loads such as UPS input filters or a lightly loaded set. Check the AVR under-excitation limiter.","Absorbing vars: Q down to "+fx(mn_(lead.map(r=>r.Q)),0)+" ("+lead.length+" sample(s))",lead[0].x)}}
+  if(fn){const D=RR.filter(r=>r.P!=null);if(D.length>=8){const pv=D.map(r=>r.P),Pm=mx_(pv),Pn=mn_(pv);
+    if(Pm-Pn>0.1*Math.max(Pm,1)){const g=reg(pv,D.map(r=>r.f));rel.pf={r:g.r,pct:g.slope*(Pm-Pn)/fn*100,Pn,Pm};if(Math.abs(g.r)>0.5)add(0,"Frequency vs load (governor droop)","f changes by about "+sg(g.slope*(Pm-Pn)/fn*100)+" % across the observed load range ("+fx(Pn,0)+" to "+fx(Pm,0)+"), correlation r = "+fx(g.r)+". Speed droop is typically 3–5 % for parallel or droop-mode sets, and about 0 % means isochronous control. A droop larger than the setting points to a sluggish governor or fuel limiting.")}}}
+  if(Un){const D=RR.filter(r=>r.Q!=null&&r.U>0.05);if(D.length>=8){const qv=D.map(r=>r.Q),Qm=mx_(qv),Qn=mn_(qv);
+    if(Qm-Qn>0.1*Math.max(Math.abs(Qm),Math.abs(Qn),1)){const g=reg(qv,D.map(r=>r.U));rel.qu={r:g.r,pct:g.slope*(Qm-Qn)/Un*100,Qn,Qm};if(Math.abs(g.r)>0.5)add(0,"Voltage vs reactive power (AVR droop)","U changes by about "+sg(g.slope*(Qm-Qn)/Un*100)+" % across the observed Q range ("+fx(Qn,0)+" to "+fx(Qm,0)+"), r = "+fx(g.r)+". Voltage falling slightly as Q rises is normal AVR droop or reactive compensation. A larger fall suggests weak excitation, a low AVR setpoint or a limiter in action.")}}}
+  if(fn){const z=hunt(RR.filter(r=>r.f!=null).map(r=>r.f),0.002*fn);rel.hF=z;if(z>=10)add(1,"Frequency oscillation (hunting)","Frequency oscillates around its trend ("+z+" zero-crossings beyond ±0.2 %). This is characteristic of governor or actuator gain set too high, load-sharing interaction or a fuel-system problem.")}
+  if(xIsTime&&dt>10000)add(0,"Sampling interval","Median sample spacing is "+dur(dt)+", so fast transients such as load steps and governor response can fall between samples. Reported dips are the minimum of the sampled values.");
+  const miss=["U","f","P","Q"].filter(k=>!m[k]);
+  if(miss.length)add(0,"Signals not found","No column matched "+miss.map(k=>({U:"U (line voltage)",f:"f (frequency)",P:"P (active power)",Q:"Q (reactive power)"})[k]).join(", ")+", so the checks that need them were skipped.");
+  {const D=RR.filter(r=>r.P!=null&&r.Q!=null);if(D.length>=8)rel.pq={r:reg(D.map(r=>r.P),D.map(r=>r.Q)).r}}
+  {const D=RR.filter(r=>r.U>0.05&&r.P!=null);if(Un&&D.length>=8){const pv=D.map(r=>r.P),g=reg(pv,D.map(r=>r.U));rel.up={r:g.r,pct:g.slope*(mx_(pv)-mn_(pv))/Un*100}}}
+  const tb=[],tr=(n,k,d)=>{const a=RR.filter(r=>r[k]!=null).map(r=>r[k]);if(a.length)tb.push("<tr><td>"+n+"</td><td>"+fx(mn_(a),d)+"</td><td>"+fx(avg(a),d)+"</td><td>"+fx(mx_(a),d)+"</td></tr>")};
+  tr("U line voltage","U",1);tr("f frequency","f",2);tr("P active power","P",1);tr("Q reactive power","Q",1);
+  const TLs=(()=>{const L=[],tm=x=>xIsTime?hms(x):"x="+x;
+  evx.forEach(e=>L.push(e));
+  const all=stepEv.map(x=>x.i).sort((a,b)=>a-b),Qv=RR.filter(r=>r.Q!=null).map(r=>r.Q),Qr=Qv.length?mx_(Qv)-mn_(Qv):0;
+  stepEv.slice().sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,6).sort((a,b)=>a.i-b.i).forEach(e=>{
+    const a=pr0[e.i-1],b=pr0[Math.min(e.e,pr0.length-1)],up=e.d>0,nx=all.find(i=>i>e.e),w=pr0.slice(e.i,Math.min(pr0.length,e.e+25,nx!=null?nx:1e9)),c=[];let sev=0,fe=null,ue=null,fr=null,ur=null;
+    const ext=k=>{const v=w.filter(r=>r[k]!=null);return v.length?v.reduce((p,q)=>(up?q[k]<p[k]:q[k]>p[k])?q:p):null};
+    const back=(k,ref,tol,x0)=>{const r=w.find(q=>q.x>x0&&q[k]!=null&&Math.abs(q[k]-ref)<=tol);return r?r.x-pr0[e.i].x:null};
+    const lastv=k=>{const v=w.filter(r=>r[k]!=null);return v.length?v[v.length-1][k]:null};
+    if(fn&&a.f!=null){fe=ext("f");if(fe){const pc=(fe.f-a.f)/fn*100;if(Math.abs(pc)>5)sev=1;
+      c.push((up?"Because the engine had to carry the extra load, it slowed: f dipped to ":"Because the load was thrown off, the engine sped up: f overshot to ")+fx(fe.f)+" Hz ("+sg(pc)+" %) at "+tm(fe.x));fr=back("f",a.f,0.005*fn,fe.x)}}
+    if(a.Q!=null&&b.Q!=null&&Qr>0&&Math.abs(b.Q-a.Q)>0.05*Qr)c.push("The load also changed the reactive demand: Q "+fx(a.Q,0)+" → "+fx(b.Q,0)+" kvar");
+    if(Un&&a.U!=null){ue=ext("U");if(ue){const pc=(ue.U-a.U)/Un*100;if(Math.abs(pc)>10)sev=1;
+      c.push((up?"With the speed falling and the load current (and vars) rising, the voltage was pulled down: U dipped to ":"With the load current gone, the voltage rose: U reached ")+fx(ue.U,1)+" V ("+sg(pc)+" %) at "+tm(ue.x));ur=back("U",a.U,0.01*Un,ue.x)}}
+    const rc=[];
+    if(fe)rc.push(fr!=null?"the governor restored f within "+dur(fr):"f settled "+sg((lastv("f")-a.f)/fn*100)+" % from its starting value (droop or slow governor)");
+    if(ue)rc.push(ur!=null?"the AVR restored U within "+dur(ur):"U settled "+sg((lastv("U")-a.U)/Un*100)+" % from its starting value");
+    if(rc.length)c.push("Then "+rc.join(" and "));
+    L.push({at:pr0[e.i].x,sev,title:(up?"Load increase +":"Load rejection −")+fx(Math.abs(e.d),0)+" (P "+fx(a.P,0)+" → "+fx(b.P,0)+")",ch:c})});
+  if(Qr>0){const qr=RR.filter(r=>r.Q!=null),pxs=stepEv.map(e=>pr0[e.i].x),q2=[];
+    for(let i=1;i<qr.length;i++){const d=qr[i].Q-qr[i-1].Q;if(Math.abs(d)>=0.15*Qr&&!pxs.some(x=>Math.abs(x-qr[i].x)<=2*dt)){const l=q2[q2.length-1];if(l&&i-l.e<=2){l.d+=d;l.e=i}else q2.push({i,e:i,d})}}
+    q2.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,3).sort((a,b)=>a.i-b.i).forEach(e=>{const a=qr[e.i-1],b=qr[e.e],w=qr.slice(e.e,e.e+6).filter(r=>r.U!=null),c=[];let sev=0;
+      c.push(b.Q<0&&a.Q>=0?"Q turned negative: the load became capacitive, so the set started absorbing vars (leading power factor)":e.d>0?"More reactive load was connected, so the set had to supply more vars":"Reactive demand fell, so the set supplied fewer vars");
+      if(Un&&a.U!=null&&w.length){const ub=avg(w.map(r=>r.U)),pc=(ub-a.U)/Un*100;
+        if(Math.abs(pc)<0.2)c.push("The AVR held the voltage steady ("+fx(a.U,1)+" → "+fx(ub,1)+" V)");
+        else{c.push((e.d<0?"With less reactive current through the machine, its internal voltage drop shrank, so U rose":"With more reactive current through the machine, its internal voltage drop grew, so U fell")+" ("+fx(a.U,1)+" → "+fx(ub,1)+" V, "+sg(pc)+" %)");if((e.d<0)!==(pc>0)){sev=1;c.push("U moved against the expected direction: check the AVR and its limiters")}}}
+      if(b.Q<0){sev=1;c.push("While Q is negative the AVR runs under-excited: the stability margin is reduced and loss-of-excitation protection (40) may operate")}
+      L.push({at:qr[e.i].x,sev,title:"Reactive load change: Q "+fx(a.Q,0)+" → "+fx(b.Q,0)+" kvar"+(b.P!=null?" with P about "+fx(b.P,0):""),ch:c})})}
+  const hs=(k,thr)=>{const a=RR.filter(r=>r[k]!=null),ys=a.map(r=>r[k]);if(a.length<24)return null;let l=0;const cr=[],am=[];
+    a.forEach((r,i)=>{let s2=0,n=0;for(let j=Math.max(0,i-3);j<=Math.min(a.length-1,i+3);j++){s2+=ys[j];n++}const d=ys[i]-s2/n;if(Math.abs(d)<thr)return;const g=d>0?1:-1;if(l&&g!==l)cr.push(i);am[i]=Math.abs(d);l=g});
+    let best=null,cur=[];const fin=()=>{if(cur.length>=10&&(!best||cur.length>best.length))best=cur;cur=[]};
+    cr.forEach(i=>{if(cur.length&&i-cur[cur.length-1]>8)fin();cur.push(i)});fin();
+    if(!best)return null;let pp=0;for(let i=best[0];i<=best[best.length-1];i++)if(am[i]>pp)pp=am[i];
+    return{z:best.length,t0:a[best[0]].x,t1:a[best[best.length-1]].x,amp:pp}};
+  const pv=RR.filter(r=>r.P!=null).map(r=>r.P),hf=fn?hs("f",0.002*fn):null,hp=pv.length?hs("P",0.03*(mx_(pv)-mn_(pv))):null,hh=[hf,hp].filter(Boolean);
+  if(hh.length){const c=[],t0=Math.min(...hh.map(h=>h.t0)),t1=Math.max(...hh.map(h=>h.t1));
+    if(hf)c.push("Frequency swings by about ±"+fx(hf.amp,2)+" Hz around its trend ("+hf.z+" zero-crossings)");
+    if(hp)c.push((hf?"Because P and f are coupled through the governor, active power swings too":"Active power swings")+" (about ±"+fx(hp.amp,0)+")");
+    c.push("This is a control-loop symptom, not a load change: governor gain set too high, load-sharing interaction or a fuel-system problem");
+    L.push({at:t0,sev:1,title:"Oscillation (hunting) from "+tm(t0)+" to "+tm(t1),ch:c})}
+  F.forEach(f=>{if(f.at!=null&&/^(Reverse power|Low lagging)/.test(f.t))L.push({at:f.at,sev:f.sev,title:f.t,ch:[f.s]})});
+  return L.sort((a,b)=>a.at-b.at)})();
+  const rg=(k,d)=>{const a=RR.filter(r=>r[k]!=null).map(r=>r[k]);return a.length?k+" "+fx(mn_(a),d)+" – "+fx(mx_(a),d):null};
+  showRep(F,tb.join(""),Object.entries(m).map(([k,s])=>k+" = "+esc(s.name)).join(" · "),[rg("U",1),rg("f",2),rg("P",1),rg("Q",1)].filter(Boolean).join(" · "),rel,steps,TLs)}
+$("ana").onclick=analyze;$("tsum").onclick=()=>{repMode="sum";renderRep()};$("tdet").onclick=()=>{repMode="det";renderRep()};
+$("rclose").onclick=()=>$("rep").classList.remove("show");
+$("rep").addEventListener("click",e=>{if(e.target===$("rep"))$("rep").classList.remove("show")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("rep").classList.remove("show")});
 const drop=$("drop"),file=$("file");
 drop.onclick=()=>file.click();
 file.onchange=()=>file.files[0]&&readFile(file.files[0]);
