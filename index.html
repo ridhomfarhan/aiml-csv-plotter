@@ -95,6 +95,22 @@ button.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}bu
 #rep th,#rep td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}
 #rep th:first-child,#rep td:first-child{text-align:left}
 #series+.hint{display:none}
+#toolbar select.xs{width:116px;max-width:116px}
+.dd{position:relative;display:inline-block}
+#toolbar .ddb{min-width:104px;justify-content:space-between;font-weight:400}
+.ddb::after{content:"▾";margin-left:6px;color:var(--muted)}
+.ddl{position:absolute;top:calc(100% + 4px);left:0;z-index:30;display:none;min-width:100%;max-height:160px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.2);padding:3px}
+.dd.open .ddl{display:block}
+.ddi{padding:3px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap;border-radius:5px}
+.ddi:hover{background:var(--bg)}
+.ddi.sel{background:var(--accent);color:var(--bg)}
+#msg{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:16px;background:rgba(0,0,0,.45)}
+#msg.show{display:grid}
+#msg .box{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:18px 20px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#msg h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+#msg h3 svg{color:#f59e0b;width:20px;height:20px}
+#msg p{margin:0 0 16px;color:var(--muted)}
+#msg .btns{display:flex;justify-content:flex-end}
 header,#toolbar{flex:none}
 @media(max-height:520px){body{height:auto;overflow:auto}#chartwrap{min-height:300px}}
 </style>
@@ -122,16 +138,16 @@ header,#toolbar{flex:none}
   <div class="grp">
     <div id="drop" title="Drop a .txt or .csv file anywhere on the page, or click to browse"><svg class="ic"><use href="#i-upload"/></svg>Open file</div>
     <input id="file" type="file" hidden>
-    <span class="lb"><svg class="ic"><use href="#i-clock"/></svg>X column</span><select id="xcol" disabled></select>
+    <input type="hidden" id="xcol" value="0">
     <button id="sample" title="Load demo data"><svg class="ic"><use href="#i-flask"/></svg>Sample</button>
     <span id="info" class="hint"></span><span id="xhint" hidden></span>
   </div>
   <div class="grp">
     <span class="lb"><svg class="ic"><use href="#i-sliders"/></svg>Scale</span>
-    <span class="pair" title="Empty = auto. X accepts HH:mm:ss or a full date/time">X <input type="text" id="xmin" placeholder="from"> – <input type="text" id="xmax" placeholder="to"></span>
+    <span class="pair" title="Choose the start and end of the time frame from the data timestamps. Leave both on auto for the full range">Time <span class="dd" id="dd-xmin"><button type="button" class="ddb">from (start)</button><div class="ddl"></div></span><input type="hidden" id="xmin"> – <span class="dd" id="dd-xmax"><button type="button" class="ddb">to (end)</button><div class="ddl"></div></span><input type="hidden" id="xmax"><button id="resetx" title="Reset the time range only (Y scale stays as it is)"><svg class="ic"><use href="#i-reset"/></svg>Reset</button></span>
     <span class="pair" title="Empty = auto. X accepts HH:mm:ss or a full date/time">Y1 <input type="text" id="y1min" placeholder="min"> – <input type="text" id="y1max" placeholder="max"></span>
     <span class="pair" title="Empty = auto. X accepts HH:mm:ss or a full date/time">Y2 <input type="text" id="y2min" placeholder="min"> – <input type="text" id="y2max" placeholder="max"></span>
-    <button id="reset" title="Reset all scale fields to auto"><svg class="ic"><use href="#i-reset"/></svg>Reset</button>
+    <button id="reset" title="Reset the Y scales only (time range stays as it is)"><svg class="ic"><use href="#i-reset"/></svg>Reset</button>
   </div>
 </aside>
 <section class="card" style="margin:0">
@@ -145,6 +161,7 @@ header,#toolbar{flex:none}
 </section>
 </main>
 <div id="rep"><div class="box" role="dialog" aria-modal="true" aria-labelledby="rt"><div class="rh"><h3 id="rt"><svg class="ic"><use href="#i-activity"/></svg>Generator trend analysis</h3><button id="rclose"><svg class="ic"><use href="#i-x"/></svg>Close</button></div><div class="tabs"><button id="tsum" class="on">Summary</button><button id="tdet">Detailed</button></div><div id="rbody"></div></div></div>
+<div id="msg"><div class="box" role="alertdialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3L2 21h20z"/><path d="M12 10v5M12 18h.01"/></svg>Invalid time frame</h3><p id="mtxt"></p><div class="btns"><button id="mok" class="primary">OK, choose again</button></div></div></div>
 <div id="dlg"><div class="box" role="alertdialog" aria-modal="true" aria-labelledby="dt">
   <h3 id="dt"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3L2 21h20z"/><path d="M12 10v5M12 18h.01"/></svg>Replace current data?</h3>
   <p id="dmsg"></p>
@@ -197,8 +214,22 @@ function build(){
     series.push({name,data,on:o?o.on:true,axis:o?o.axis:"y",color:o?o.color:PALETTE[ci%PALETTE.length]});ci++});
   $("info").textContent=`${rows.length} rows · ${series.length} trends · X = ${xIsTime?"time":"numeric"}`;
   $("xhint").textContent=xIsTime?"Empty = auto. X: HH:mm:ss or full date/time.":"X is numeric. Enter a number or leave empty for auto.";
-  renderList();draw();
+  fillX();renderList();draw();
 }
+let XS=[],xver=0,msgFor=null;
+const xlab=x=>{if(!xIsTime)return String(x);const d=new Date(x);return(XS.length&&XS[XS.length-1]-XS[0]>864e5?(d.getMonth()+1)+"/"+d.getDate()+" ":"")+hms(x)};
+function fillX(){XS=[...new Set(series.flatMap(s=>s.data.map(p=>p.x)))].sort((a,b)=>a-b);xver++;$("xmin").value="";$("xmax").value="";syncDD()}
+function syncDD(){["xmin","xmax"].forEach(id=>{const v=$(id).value;$("dd-"+id).querySelector(".ddb").textContent=v===""?(id==="xmin"?"from (start)":"to (end)"):xlab(+v)})}
+function openDD(box){const id=box.id.slice(3);
+  if(box.dataset.ver!==String(xver)){box.querySelector(".ddl").innerHTML="<div class='ddi' data-v=''>"+(id==="xmin"?"from (start)":"to (end)")+"</div>"+XS.map(x=>"<div class='ddi' data-v='"+x+"'>"+xlab(x)+"</div>").join("");box.dataset.ver=xver}
+  box.querySelectorAll(".ddi.sel").forEach(d=>d.classList.remove("sel"));
+  const cur=box.querySelector(".ddi[data-v='"+$(id).value+"']");if(cur)cur.classList.add("sel");
+  box.classList.add("open");if(cur)cur.scrollIntoView({block:"center"})}
+function pickX(id,v){
+  const ov=$(id==="xmin"?"xmax":"xmin").value;
+  if(v!==""&&ov!==""){const a=id==="xmin"?+v:+ov,b=id==="xmin"?+ov:+v;
+    if(b<=a){$("mtxt").textContent=id==="xmax"?"The “to” time ("+xlab(+v)+") must be later than the “from” time ("+xlab(+ov)+"). Please choose “to” again.":"The “from” time ("+xlab(+v)+") must be earlier than the “to” time ("+xlab(+ov)+"). Please choose “from” again.";msgFor=id;$("msg").classList.add("show");return}}
+  $(id).value=v;syncDD();draw()}
 function renderList(){
   $("series").innerHTML="";
   series.forEach((s,i)=>{const d=document.createElement("div");d.className="s";
@@ -208,7 +239,7 @@ function renderList(){
     $("series").appendChild(d)});
 }
 function val(id,isX){const v=$(id).value.trim();if(!v)return undefined;
-  const n=isX&&xIsTime?parseTime(v):num(v.replace(",","."));return isNaN(n)?undefined:n}
+  const n=isX?Number(v):num(v.replace(",","."));return isNaN(n)?undefined:n}
 let mmInfo=null,showMM=false;
 const mmPlugin={id:"mm",afterDatasetsDraw(c){
   if(!mmInfo)return;const {ctx,chartArea:a,scales}=c,cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue("--panel").trim()||"#fff",tx=cs.getPropertyValue("--text").trim()||"#000";
@@ -402,6 +433,14 @@ $("ana").onclick=analyze;$("tsum").onclick=()=>{repMode="sum";renderRep()};$("td
 $("rclose").onclick=()=>$("rep").classList.remove("show");
 $("rep").addEventListener("click",e=>{if(e.target===$("rep"))$("rep").classList.remove("show")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("rep").classList.remove("show")});
+document.addEventListener("click",e=>{
+  const it=e.target.closest(".ddi"),b=e.target.closest(".ddb"),box=b?b.parentElement:null,was=box&&box.classList.contains("open");
+  document.querySelectorAll(".dd.open").forEach(d=>d.classList.remove("open"));
+  if(it){pickX(it.closest(".dd").id.slice(3),it.dataset.v);return}
+  if(box&&!was)openDD(box);
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".dd.open").forEach(d=>d.classList.remove("open"));$("msg").classList.remove("show")}});
+$("mok").onclick=e=>{e.stopPropagation();$("msg").classList.remove("show");if(msgFor)openDD($("dd-"+msgFor))};
 const drop=$("drop"),file=$("file");
 drop.onclick=()=>file.click();
 file.onchange=()=>file.files[0]&&readFile(file.files[0]);
@@ -431,7 +470,8 @@ $("sample").onclick=()=>table?askReplace():sample();$("pts").onchange=draw;$("mm
 $("all").onclick=()=>{series.forEach(s=>s.on=true);renderList();draw()};
 $("none").onclick=()=>{series.forEach(s=>s.on=false);renderList();draw()};
 ["xmin","xmax","y1min","y1max","y2min","y2max"].forEach(id=>$(id).addEventListener("change",draw));
-$("reset").onclick=()=>{["xmin","xmax","y1min","y1max","y2min","y2max"].forEach(id=>$(id).value="");draw()};
+$("resetx").onclick=()=>{$("xmin").value="";$("xmax").value="";syncDD();draw()};
+$("reset").onclick=()=>{["y1min","y1max","y2min","y2max"].forEach(id=>$(id).value="");draw()};
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>series.length&&draw());
 </script>
 </body>
